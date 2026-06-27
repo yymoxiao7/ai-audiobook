@@ -65,3 +65,4 @@ projects/*/workspace/
 
 # Logs
 *.log
+projects/*/assets/raw/
