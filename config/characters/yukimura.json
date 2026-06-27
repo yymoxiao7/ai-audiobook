@@ -1,0 +1,26 @@
+{
+  "name": "yukimura",
+  "display_name": "幸村精市",
+  "source_language": "ja",
+  "target_language": "ja",
+  "translation": {
+    "skip_translation": false
+  },
+  "assets": {
+    "raw_dir": "projects/tennis_prince/characters/yukimura/assets/raw/",
+    "cleaned_dir": "projects/tennis_prince/characters/yukimura/assets/cleaned/",
+    "selected_dir": "projects/tennis_prince/characters/yukimura/assets/selected/",
+    "subset_dir": "projects/tennis_prince/characters/yukimura/assets/selected/subset/"
+  },
+  "inference": {
+    "engine": "fish-speech",
+    "ref_audio": "projects/tennis_prince/characters/yukimura/assets/selected/ref_002.wav",
+    "ref_text": "テニスは楽しむものだよ",
+    "fish_base_dir": "/root/fish-speech-1.5",
+    "gptsovits_sovits_weights": "/root/GPT-SoVITS/logs/s2/yukimura/yukimura_e100_sXXXX.pth",
+    "gptsovits_gpt_weights": "/root/GPT-SoVITS/logs/s1/yukimura/yukimura-e20.ckpt"
+  },
+  "remote": {
+    "exp_prefix": "yukimura"
+  }
+}

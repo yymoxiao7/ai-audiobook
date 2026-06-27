@@ -1,0 +1,44 @@
+{
+  "remote": {
+    "host": "connect.weste.seetacloud.com",
+    "port": 37897,
+    "user": "root",
+    "base_dir": "/root/GPT-SoVITS",
+    "python": "/root/miniconda3/bin/python"
+  },
+  "translation": {
+    "provider": "siliconflow",
+    "model": "deepseek-ai/DeepSeek-V2.5",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "api_key_env": "SILICONFLOW_API_KEY",
+    "cache_file": "pipeline/translate_cache.json",
+    "skip_translation": false
+  },
+  "training": {
+    "framework": "gpt-sovits",
+    "version": "v3",
+    "sovits_epochs": 100,
+    "gpt_epochs": 20,
+    "batch_size": 16,
+    "learning_rate": 0.0001,
+    "save_every_epoch": 5,
+    "use_lora": true,
+    "lora_rank": 32,
+    "min_slice_duration": 3.0,
+    "max_slice_duration": 15.0,
+    "target_slice_duration": 10.0,
+    "top_n_selected": 30
+  },
+  "text_split": {
+    "max_chars": 50,
+    "split_by": "。！？\n"
+  },
+  "audio": {
+    "speed": 1.0,
+    "temperature": 0.7,
+    "top_p": 0.7,
+    "top_k": 20,
+    "sample_rate": 32000,
+    "silence_between_segments": 0.3
+  }
+}
