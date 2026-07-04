@@ -35,34 +35,74 @@ env/
 *.swo
 *~
 .DS_Store
+Thumbs.db
 
-# Environment variables
+# Environment variables（模板 .env.example 需要提交）
 .env
 .env.local
 .env.*.local
 
-# Audio files
+# 配置文件（真实配置由用户本地维护，模板 config.example.yaml 需要提交）
+config.yaml
+config.yml
+config.json
+
+# 生成的音频/视频（体积大，不提交）
 *.wav
 *.mp3
+*.mp4
+*.aac
+*.ogg
 *.flac
 *.m4a
 
-# Project outputs / large assets
-audio_raw/
-slices/
-cleaned/
-output/
-projects/*/assets/raw/
-projects/*/assets/cleaned/
-projects/*/models/
-projects/*/final/*.wav
-projects/*/final/*.mp3
-projects/*/workspace/
-*.tar.gz
+# 模型权重（体积大，不提交）
 *.pth
 *.ckpt
+*.onnx
 *.safetensors
 
-# Logs
+# 训练数据/角色素材与背景插画（体积大或涉及版权，不提交）
+characters/*/assets/
+characters/*/raw/
+characters/*/cleaned/
+projects/**/assets/
+projects/**/raw/
+projects/**/cleaned/
+projects/**/selected/
+projects/**/characters/*/final/
+projects/**/pictuer/
+final/
+
+# audiobook-engine 产生的角色素材、模型、输出、日志
+# 注意：models/raw_materials/cleaned_segments 可能是符号链接，末尾不加 / 才能忽略
+audiobook-engine/**/characters/*/assets/
+audiobook-engine/**/characters/*/raw_materials
+audiobook-engine/**/characters/*/cleaned_segments
+audiobook-engine/**/characters/*/models
+audiobook-engine/**/characters/*/tests/
+audiobook-engine/**/characters/*/final/
+audiobook-engine/**/projects/**/assets/
+audiobook-engine/**/projects/**/workspace/
+audiobook-engine/**/projects/**/log/
+audiobook-engine/**/stories/**/voice_segments/
+audiobook-engine/**/log/
+
+# 角色测试音频（生成产物，不提交）
+projects/**/characters/*/tests/
+
+# 输出目录与运行日志
+output/
+runs/
+projects/**/output/
+projects/**/runs/
+
+# 工作区与打包产物
+workspace/
+projects/**/workspace/
+*.tar.gz
+*.zip
+
+# 日志
 *.log
-projects/*/assets/raw/
+projects/**/log/

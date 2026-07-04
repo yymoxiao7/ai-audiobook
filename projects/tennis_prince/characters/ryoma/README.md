@@ -10,16 +10,16 @@
 
 ## 资产清单
 
-| 类型 | 路径 | 说明 |
-|---|---|---|
-| 原始视频 | `assets/raw/` | 5 段配音视频（含 BGM） |
-| 提取参考 | `assets/raw/reference.wav` | 10.8s 早期参考 |
-| 提取参考 v2 | `assets/raw/reference_v2.wav` | 77.8s 视频提取音频 |
-| 清洗切片 | `assets/cleaned/` | 108 段，UVR/Demucs 去 BGM |
-| 人工精选 | `assets/selected/` | 30 段质量较好切片 |
-| 算法精选 | `assets/selected/subset/` | 按能量/亮度筛选的 8 段 |
-| 核心参考 | `assets/selected/ref_002.wav` | 4.43s，V3/Fish 主要参考 |
-| 拼接参考 | `assets/selected/subset/combined_ref_selected.wav` | 8 段拼接，90.82s |
+| 类型 | 路径 | 说明                          |
+|---|---|-----------------------------|
+| 原始视频 | `assets/raw/` | 5 段配音视频（含 BGM）              |
+| 提取参考 | `assets/raw/reference.wav` | 10.8s 早期参考                  |
+| 提取参考 v2 | `assets/raw/reference_v2.wav` | 77.8s 视频提取音频                |
+| 清洗切片 | `assets/cleaned/` | 108 段，UVR/Demucs 去 BGM      |
+| 人工精选 | `assets/selected/` | 30 段质量较好切片                  |
+| 算法精选 | `assets/selected/subset/` | 按能量/亮度筛选的 8 段               |
+| 核心参考 | `assets/selected/ref_002.wav` | 4.43s，"你还差得远呢"，V3/Fish 主要参考 |
+| 拼接参考 | `assets/selected/subset/combined_ref_selected.wav` | 8 段拼接，90.82s                |
 
 ## 训练/推理轮次记录
 

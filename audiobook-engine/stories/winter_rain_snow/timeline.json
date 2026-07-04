@@ -1,0 +1,8 @@
+{
+  "story_id": "winter_rain_snow",
+  "total_duration_ms": 0,
+  "segments": [],
+  "sfx_events": [],
+  "bgm_events": [],
+  "notes": "由 timeline_engine.py 根据实际语音时长计算后填充。"
+}

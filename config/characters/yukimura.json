@@ -13,12 +13,12 @@
     "subset_dir": "projects/tennis_prince/characters/yukimura/assets/selected/subset/"
   },
   "inference": {
-    "engine": "fish-speech",
-    "ref_audio": "projects/tennis_prince/characters/yukimura/assets/selected/ref_002.wav",
-    "ref_text": "テニスは楽しむものだよ",
-    "fish_base_dir": "/root/fish-speech-1.5",
-    "gptsovits_sovits_weights": "/root/GPT-SoVITS/logs/s2/yukimura/yukimura_e100_sXXXX.pth",
-    "gptsovits_gpt_weights": "/root/GPT-SoVITS/logs/s1/yukimura/yukimura-e20.ckpt"
+    "engine": "gpt-sovits-v2",
+    "ref_audio": "projects/tennis_prince/characters/yukimura/assets/selected/ref_001_5s.wav",
+    "ref_audio_trim_start": 0.0,
+    "ref_text": "一体何の騒ぎだ",
+    "gptsovits_sovits_weights": "/path/to/yukimura_ja_best_infer.pth",
+    "gptsovits_gpt_weights": "/path/to/yukimura_ja_best-e20.ckpt"
   },
   "remote": {
     "exp_prefix": "yukimura"

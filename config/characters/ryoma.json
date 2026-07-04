@@ -13,12 +13,13 @@
     "subset_dir": "projects/tennis_prince/characters/ryoma/assets/selected/subset/"
   },
   "inference": {
-    "engine": "fish-speech",
-    "ref_audio": "projects/tennis_prince/characters/ryoma/assets/selected/subset/001_028.wav",
-    "ref_text": "まだまだだね",
-    "fish_base_dir": "/root/fish-speech-1.5",
-    "gptsovits_sovits_weights": "/root/GPT-SoVITS/logs/s2/ryoma/ryoma_e100_sXXXX.pth",
-    "gptsovits_gpt_weights": "/root/GPT-SoVITS/logs/s1/ryoma/ryoma-e20.ckpt"
+    "engine": "gpt-sovits-v2",
+    "ref_audio": "projects/tennis_prince/characters/ryoma/assets/selected/ref_002.wav",
+    "ref_audio_trim_start": 0.15,
+    "ref_text": "まだまだだねまだまだだねまだまだすわ",
+    "target_text": "まだまだだね",
+    "gptsovits_sovits_weights": "/path/to/yueqianlongma_ja_best_infer.pth",
+    "gptsovits_gpt_weights": "/path/to/yueqianlongma_ja_best-e20.ckpt"
   },
   "remote": {
     "exp_prefix": "ryoma"

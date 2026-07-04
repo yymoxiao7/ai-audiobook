@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+
+# 模型文件（大文件，使用 Git LFS）
+*.pth
+*.ckpt
+*.index
+*.safetensors
+
+# 音频/视频（大文件，使用 Git LFS）
+*.wav
+*.mp3
+*.mp4
+*.mkv
+*.flac
+
+# 训练数据原始素材（不提交）
+characters/*/raw_materials/
+characters/*/cleaned_segments/
+characters/*/logs/
+logs/
+
+# 输出
+output/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 临时文件
+tmp/
+temp/
+*.tmp

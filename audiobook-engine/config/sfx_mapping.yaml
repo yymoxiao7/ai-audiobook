@@ -1,0 +1,47 @@
+# 场景→音效映射库
+scenes:
+  推门:
+    - door_open_wood
+    - door_open_metal
+  关门:
+    - door_close_wood
+    - door_close_metal
+  脚步声:
+    - footsteps_wood
+    - footsteps_snow
+    - footsteps_gravel
+  雨:
+    - rain_window
+    - rain_heavy
+    - rain_light
+  雪:
+    - snow_footstep
+    - wind_cold
+  网球拍:
+    - racket_drop
+    - racket_swing
+    - ball_hit
+  心跳:
+    - heartbeat_fast
+    - heartbeat_slow
+  呼吸:
+    - breath_heavy
+    - breath_calm
+
+actions:
+  坐下:
+    - chair_creak
+    - cushion_compress
+  站起:
+    - chair_slide
+    - footsteps
+  喝水:
+    - water_pour
+    - swallow
+  翻书:
+    - page_turn
+
+# 实际文件映射（文件名→相对 assets/sfx 的路径）
+file_map:
+  door_open_wood: "action/door_open.wav"
+  snow_footstep: "environment/snow_footstep.mp3"

@@ -1,0 +1,33 @@
+# 情绪→BGM映射
+emotions:
+  melancholic:
+    - melancholic_piano
+    - melancholic_strings
+  tense:
+    - tense_percussion
+    - tense_strings
+  gentle:
+    - gentle_guitar
+    - gentle_piano
+  romantic:
+    - romantic_piano
+    - romantic_strings
+  exciting:
+    - exciting_orchestra
+    - exciting_rock
+  calm:
+    - calm_ambient
+    - calm_piano
+
+# 实际文件映射（情绪标签→相对 assets/bgm 的路径）
+file_map:
+  romantic:
+    - "romantic/romantic_guitar.mp3"
+  calm:
+    - "calm/.gitkeep"
+  gentle:
+    - "gentle/.gitkeep"
+  melancholic:
+    - "melancholic/.gitkeep"
+  tense:
+    - "tense/.gitkeep"

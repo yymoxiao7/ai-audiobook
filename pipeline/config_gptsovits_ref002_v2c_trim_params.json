@@ -1,0 +1,20 @@
+{
+  "ref_audio": "/tmp/ref_002_trim.wav",
+  "ref_text": "まだまだだねまだまだだねまだまだすわ",
+  "ref_language": "ja",
+  "target_language": "ja",
+  "sovits_weights": "/path/to/yueqianlongma_ja_best_infer.pth",
+  "gpt_weights": "/path/to/yueqianlongma_ja_best-e20.ckpt",
+  "bert_base_path": "/root/GPT-SoVITS/GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large",
+  "cnhuhbert_base_path": "/root/GPT-SoVITS/GPT_SoVITS/pretrained_models/chinese-hubert-base",
+  "version": "v2",
+  "speed": 1.0,
+  "top_k": 3,
+  "top_p": 0.7,
+  "temperature": 0.6,
+  "text_split_method": "cut0",
+  "seed": 42,
+  "segments": [
+    {"id": 1, "text": "まだまだだね"}
+  ]
+}

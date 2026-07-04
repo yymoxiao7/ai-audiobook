@@ -1,0 +1,30 @@
+# 默认故事配置模板
+story:
+  id: "default_story"
+  title: "默认故事"
+  source_language: zh
+  target_language: ja
+
+  # 段落切分规则
+  splitting:
+    max_chars: 80
+    split_by: "。！？\n"
+
+  # 默认角色分配
+  casting:
+    narrator: yukimura
+    default_character: ryoma
+
+  # 默认混音参数
+  mixing:
+    voice_volume: 0.0
+    sfx_volume: -6.0
+    bgm_volume: -12.0
+    ducking_amount: 6.0
+    scene_gap: 1.0
+
+  # 输出
+  output:
+    format: wav
+    sample_rate: 24000
+    channels: 1

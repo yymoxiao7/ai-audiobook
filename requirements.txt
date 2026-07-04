@@ -1,40 +1,17 @@
-# ============================================================
-# 本地环境依赖（运行在本机 macOS / Windows / Linux）
-# ============================================================
-# 安装命令：
-#   python -m venv venv
-#   source venv/bin/activate  # Windows: venv\Scripts\activate
-#   pip install -r requirements.txt
-
-# HTTP 请求（翻译 API、远程调用）
+# 核心依赖
+python-dotenv>=1.0.0
+pyyaml>=6.0
 requests>=2.31.0
 
-# 环境变量管理
-python-dotenv>=1.0.0
-
-# SSH/SCP 远程交互（可选，paramiko 方式；当前 remote_runner.py 主要使用系统 ssh/scp/expect）
-paramiko>=3.4.0
-
-# 音频处理（训练前预处理、切片、清洗、稳定性分析）
+# 音频处理
 pydub>=0.25.1
-numpy>=1.24.0
 
-# SSL 证书修复（macOS 上 demucs 下载模型时需要）
-certifi>=2023.7.22
+# 视频/图像处理
+pillow>=10.0.0
 
-# 人声/BGM 分离（可选，较大；也可单独安装）
-# demucs>=4.0.0
+# ASR（字幕时间轴辅助，可选）
+# 安装 whisper 会顺带安装 torch，体积较大；如不需要可注释
+openai-whisper>=20231117
 
-# ============================================================
-# 远程环境依赖（已安装在 AutoDL 镜像中，不需要在本地安装）
-# ============================================================
-# 以下依赖仅供参考，用于核对远程环境：
-#
-# torch>=2.0.0
-# torchaudio>=2.0.0
-# scipy>=1.10.0
-# soundfile>=0.12.1
-# transformers>=4.30.0
-# gradio>=4.0.0          # GPT-SoVITS WebUI 需要
-# funasr>=1.0.0          # ASR 标注需要
-# modelscope>=1.9.0      # FunASR 模型下载需要
+# 开发工具
+# pytest>=7.4.0

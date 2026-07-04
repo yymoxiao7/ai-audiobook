@@ -1,189 +1,214 @@
-# AI Audiobook — 智能有声书生成
+# AI 有声书自动生成
 
-基于角色音色的 **中文同人文 → 日语音频** 生成 pipeline。
+把同人文自动转换为带角色配音、音效、BGM、字幕的有声书视频。
 
-当前聚焦《网球王子》角色语音克隆，支持“准备素材 → 远程训练 → 翻译 → 切分 → 远程推理 → 本地拼接”的全流程。
+## 功能特性
 
----
-
-## 核心流程
-
-1. **准备素材**：收集角色音视频，放入对应角色目录。
-2. **本地预处理**：切片、降噪/分离 BGM、稳定性筛选、ASR 标注。
-3. **远程训练**：通过 SSH 上传数据与脚本，在 AutoDL 上训练 Fish Speech 或 GPT-SoVITS v3 模型。
-4. **翻译**：输入中文同人文，自动调用 SiliconFlow LLM 翻译为自然日语。
-5. **远程推理**：将日语文本分段，远程调用模型生成音频片段。
-6. **本地拼接**：使用标准库 `wave` 合并片段，输出完整有声书。
-
----
-
-## 目录结构
-
-```
-ai-audiobook/
-├── config/                         # 配置目录（与 projects/ 同级）
-│   ├── global.json                 # 全局默认配置
-│   └── characters/                 # 角色覆盖配置
-│       ├── ryoma.json
-│       └── yukimura.json
-├── pipeline/                       # 核心 pipeline
-│   ├── novel_to_audio.py           # 有声书主入口
-│   ├── translate.py                # 中文 → 日语翻译
-│   ├── split_text.py               # 日语文本切分
-│   ├── generate_audio.py           # 远程音频推理
-│   ├── assemble_audio.py           # 音频拼接
-│   ├── config_loader.py            # 配置加载与深度合并
-│   ├── remote_runner.py            # SSH/SCP 远程执行
-│   ├── remote_infer_fishspeech.py  # 远程 Fish Speech v1.5 推理
-│   └── remote_infer_gptsovits.py   # 远程 GPT-SoVITS v3 推理
-├── projects/                       # 项目/作品目录
-│   └── tennis_prince/
-│       ├── CHARACTERS.md
-│       ├── README.md
-│       └── characters/
-│           └── {name}/             # 单个角色的完整工作目录
-│               ├── assets/
-│               │   ├── raw/        # 原始音视频素材
-│               │   ├── cleaned/    # 分离 BGM 后的人声切片
-│               │   ├── selected/   # 人工筛选后的优质切片
-│               │   └── selected/subset/  # 参考音频子集
-│               ├── models/         # 训练好的模型权重
-│               ├── tests/          # 试听测试音频
-│               ├── final/          # 最终合成的有声书
-│               └── workspace/      # 训练/推理中间文件
-│                   ├── slices/
-│                   ├── logs/
-│                   └── infer/out/  # 远程推理返回的临时片段
-├── tools/                          # 工具脚本
-│   ├── slice_audio.py
-│   ├── clean_slices.py
-│   ├── analyze_stability_30.py
-│   ├── check_slices.py
-│   ├── select_by_list.py
-│   └── run_asr.py
-├── requirements.txt                # 本地 Python 依赖
-├── .env.example                    # 环境变量模板
-├── init_character.py               # 初始化角色目录结构
-├── train_character.py              # 9 步训练流水线
-└── run_train.sh                    # 一键训练入口
-```
-
----
-
-## 环境准备
-
-```bash
-# 1. 创建虚拟环境
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# 2. 安装本地依赖
-pip install -r requirements.txt
-
-# 3. 配置环境变量
-cp .env.example .env
-# 编辑 .env，填入 SILICONFLOW_API_KEY 和/或 AUTODL_PASSWORD
-```
-
-### `.env` 说明
-
-```bash
-# SiliconFlow API Key，用于中文→日语翻译
-SILICONFLOW_API_KEY=sk-xxx
-
-# AutoDL SSH 密码（若使用密码登录）
-AUTODL_PASSWORD=your-password
-
-# SSH 私钥路径（可选，用于免密登录）
-SSH_KEY_PATH=~/.ssh/id_rsa
-```
-
----
+- **角色克隆**：基于 GPT-SoVITS 训练角色专属音色，也支持直接复用已有音频片段。
+- **多情绪/多场景**：自动识别旁白、台词、情绪与场景标签。
+- **翻译**：可选中→日翻译（基于 SiliconFlow / DeepSeek），术语库注入保证角色名一致。
+- **混音**：语音 + 音效 + BGM 自动编排，语音时段 BGM 自动压低（ducking）。
+- **字幕**：按片段时长生成时间轴，底部居中 burned-in 字幕。
+- **视频**：静态插画 + 字幕 + 音频一键合成。
 
 ## 快速开始
 
-### 1. 初始化新角色
+### 环境要求
+
+- **Python**：3.10+
+- **FFmpeg**：必须安装并加入 `PATH`
+  ```bash
+  # macOS
+  brew install ffmpeg
+  # Ubuntu / Debian
+  sudo apt-get update && sudo apt-get install ffmpeg
+  ```
+- **可选**：本地 GPT-SoVITS 环境（如需重新训练或推理新音色）
+
+### 1. 克隆项目
 
 ```bash
-python init_character.py yukimura \
-    --display-name 幸村精市 \
-    --source-language ja
+git clone <your-repo-url>
+cd ai-audiobook
 ```
 
-### 2. 训练角色
+### 2. 安装依赖
 
 ```bash
-# 放入原始素材
-cp /path/to/yukimura_videos/*.mp4 projects/tennis_prince/characters/yukimura/assets/raw/
-
-# 一键训练（本地预处理 + 远程 AutoDL 训练）
-./run_train.sh yukimura
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-### 3. 生成有声书
+### 3. 配置环境变量
 
 ```bash
-# novel.txt 是中文同人文，pipeline 会自动翻译为日语
-python pipeline/novel_to_audio.py \
-    --character ryoma \
-    --input novel.txt \
-    --output output.wav
+cp .env.example .env
+# 编辑 .env，填入 SILICONFLOW_API_KEY（翻译功能需要）
 ```
 
-如果输入已经是日语，可跳过翻译：
+### 4. 配置项目
 
 ```bash
-python pipeline/novel_to_audio.py \
-    --character ryoma \
-    --input novel_ja.txt \
-    --output output.wav \
-    --no-translate
+cp config.example.yaml config.yaml
+# 按需修改 config.yaml 中的路径、角色、TTS 后端等
 ```
 
----
+### 5. 一键生成
 
-## 配置优先级
-
-配置加载规则：
-
-```
-config/characters/{name}.json  >  config/global.json
+```bash
+python main.py \
+  --input projects/tennis_prince/冬天与雪 \
+  --output projects/tennis_prince/output/winter.mp4
 ```
 
-- `config/global.json`：全局默认值（远程连接、训练参数、文本切分、音频参数等）。
-- `config/characters/{name}.json`：角色专属覆盖项（显示名、参考音频、模型权重等）。
+## 项目结构
 
-常用角色配置项：
+```
+.
+├── main.py                              # 一键生成入口
+├── config.yaml                          # 全局配置（由用户本地维护，不提交）
+├── config.example.yaml                  # 全局配置模板
+├── requirements.txt                     # Python 依赖
+├── .env.example                         # API Key 模板
+├── README.md                            # 本文件
+├── scripts/                             # 训练/生成入口脚本
+│   ├── run_train.sh                     # 一键训练入口
+│   ├── train_character.py               # 角色训练流水线
+│   ├── gen_audiobook.sh                 # 旧版 GPT-SoVITS 生成脚本（远程环境专用）
+│   ├── run_all.sh                       # 旧版全量脚本
+│   └── run_ja_train.sh                  # 旧版日语训练脚本
+├── tools/                               # 小工具集合
+│   ├── init_character.py                # 初始化角色目录结构
+│   ├── call_fish_tts.py                 # Fish Speech TTS 调用示例
+│   ├── slice_audio.py                   # 音频切片
+│   ├── clean_slices.py                  # 人声分离
+│   ├── check_slices.py                  # 切片质量检查
+│   └── run_asr.py                       # ASR 标注
+├── projects/
+│   └── tennis_prince/                   # 示例项目：冬天与雪
+│       ├── 冬天与雪                      # 同人文原文
+│       ├── CHARACTERS.md                # 角色总览
+│       ├── terms.yaml                   # 翻译术语库
+│       ├── audio/winter/                # 已生成角色音频
+│       ├── pictuer/                     # 静态插画
+│       ├── output/                      # 输出目录（被 .gitignore 忽略）
+│       ├── characters/                  # 角色资产与模型（大文件被忽略）
+│       │   ├── ryoma/
+│       │   └── yukimura/
+│       └── audiobook/                   # 流水线模块
+│           ├── script_parser.py
+│           ├── translator.py
+│           ├── tts_engine.py
+│           ├── mixer.py
+│           ├── subtitle.py
+│           ├── video.py
+│           ├── logger.py
+│           └── config.py
+├── projects/audio_assets/               # 共享音效/BGM 库
+│   ├── 开门声.wav
+│   ├── 雪声.mp3
+│   ├── 衣服摩擦声.mp3
+│   └── 校园言情类有声书配乐浪漫甜蜜温暖.mp3
+├── pipeline/                            # 旧版 pipeline（可选）
+├── audiobook-engine/                    # 引擎重构目录（可选）
+└── retros/                              # 项目复盘记录
+```
 
-| 键 | 说明 |
-|---|---|
-| `inference.engine` | 推理引擎：`fish-speech`（推荐）或 `gpt-sovits-v3` |
-| `inference.ref_audio` | 参考音频路径 |
-| `inference.ref_text` | 参考音频对应的文本 |
-| `translation.skip_translation` | 是否跳过翻译（默认 `false`） |
-| `remote.*` | SSH/SCP 远程连接信息 |
+## 模块说明
 
----
+| 模块 | 文件 | 职责 |
+|---|---|---|
+| 配置 | `config.yaml` | 所有路径、API、模型参数集中管理 |
+| 剧本解析 | `projects/tennis_prince/audiobook/script_parser.py` | 拆分旁白/台词/情绪/场景 |
+| 翻译 | `projects/tennis_prince/audiobook/translator.py` | 中→日 + 术语库注入，默认关闭 |
+| TTS | `projects/tennis_prince/audiobook/tts_engine.py` | 默认复用已生成音频；可接入 GPT-SoVITS/CosyVoice |
+| 混音 | `projects/tennis_prince/audiobook/mixer.py` | 语音 + 音效 + BGM（ducking） |
+| 字幕 | `projects/tennis_prince/audiobook/subtitle.py` | 基于片段时长生成时间轴和 SRT |
+| 视频 | `projects/tennis_prince/audiobook/video.py` | 静态图 + 底部居中字幕 + FFmpeg 合成 |
+| 日志 | `projects/tennis_prince/audiobook/logger.py` | 每次运行生成 run_id 与血缘日志 |
 
-## 重要说明
+## 常用命令
 
-- **本地不需要安装 GPT-SoVITS / Fish Speech / CUDA**：所有模型训练和推理均通过 SSH 调用远程 AutoDL 完成。本地只负责文本处理、流程编排和音频拼接。
-- **推荐推理引擎为 Fish Speech v1.5**：GPT-SoVITS v3 的远程命令行推理尚不稳定，且日语素材上输出中文会有口音。
-- **临时片段会保留**：远程推理返回的片段保存在 `projects/tennis_prince/characters/{name}/workspace/infer/out/`，便于调试或重新拼接。
-- **素材与模型文件已加入 `.gitignore`**：包括 `.env`、音频文件、模型权重、workspace 中间文件等。
+```bash
+# 仅生成剧本/翻译（dry-run）
+python main.py --input projects/tennis_prince/冬天与雪 --dry-run
 
----
+# 强制重新生成所有中间产物
+python main.py --input projects/tennis_prince/冬天与雪 --output projects/tennis_prince/output/winter.mp4 --force
+
+# 跳过翻译
+python main.py --input projects/tennis_prince/冬天与雪 --skip-translation
+```
+
+## 如何添加新角色
+
+1. 在 `projects/tennis_prince/characters/` 下新建角色目录：
+   ```
+   characters/new_role/
+   ├── README.md
+   ├── assets/
+   │   ├── raw/          # 原始素材（不提交）
+   │   ├── cleaned/      # 去 BGM 切片（不提交）
+   │   └── selected/     # 精选参考音频（不提交）
+   ├── models/           # 训练好的模型权重（不提交）
+   └── tests/            # 试听文件（不提交）
+   ```
+
+   也可以直接运行工具脚本自动生成：`python tools/init_character.py new_role --display-name <显示名>`
+
+2. 在 `config.yaml` 的 `tts.gpt_sovits.characters` 下添加该角色的模型路径和参考音频。
+3. 在 `config.yaml` 的 `roles` 下添加角色颜色和显示名。
+4. 在 `terms.yaml` 中添加角色名翻译术语。
+5. 如果剧本解析器无法识别角色，修改 `projects/tennis_prince/audiobook/script_parser.py` 中的 `ROLE_KEYWORDS`。
+
+## 如何训练新音色（可选）
+
+训练不在默认流水线中执行，需手动准备素材后运行训练脚本：
+
+```bash
+python scripts/train_character.py \
+  --character ryoma \
+  --data_dir projects/tennis_prince/characters/ryoma/assets/selected \
+  --base_dir /path/to/GPT-SoVITS \
+  --remote_host connect.westd.seetacloud.com \
+  --remote_port 36315 \
+  --remote_password "$AUTODL_PASSWORD"
+```
+
+详细流程：
+
+1. **初始化角色**（可选）：`python tools/init_character.py yukimura --display-name 幸村精市`
+2. **收集素材**：将角色配音视频/音频放入 `characters/{role}/assets/raw/`。
+3. **人声分离**：使用 UVR / Demucs 去 BGM，输出到 `assets/cleaned/`。
+4. **切片与精选**：按句切分，挑选质量好的参考音频放入 `assets/selected/`。
+5. **训练**：在 GPT-SoVITS 环境中执行训练脚本（见 `scripts/train_character.py --help`）。
+6. **部署模型**：将训练好的权重放入 `characters/{role}/models/`。
+7. **更新配置**：在 `config.yaml` 中填写模型路径与参考音频。
+
+> 当前项目已提供越前龙马的训练好的 GPT-SoVITS 权重：`characters/ryoma/models/ryoma_final_model/`。
 
 ## 技术栈
 
-`Python` / `Fish Speech v1.5` / `GPT-SoVITS v3` / `SiliconFlow LLM` / `pydub` / `demucs` / `FFmpeg`
+- **Python 3.10+**
+- **FFmpeg**：音视频合成
+- **Pillow**：字幕渲染
+- **pydub**：音频混音
+- **openai-whisper / whisper**：语音识别（可选）
+- **GPT-SoVITS**：角色音色克隆（可选，本地或远程）
+- **requests / openai**：翻译 API 调用
 
----
+## 注意事项
 
-## 详细设计文档
+- 默认 `tts.backend = existing`，即直接使用 `audio/winter/` 下已生成的音频片段。
+- 如需重新推理 TTS，请将 `config.yaml` 中 `tts.backend` 改为 `gpt_sovits` 或 `cosyvoice`，并确保本地环境已安装对应框架。
+- 翻译默认关闭（`pipeline.translate: false`），因为目标输出为中文；如需日语音频请开启并配置 API Key。
+- API Key 请写入 `.env` 文件，不要在代码或配置中硬编码。
 
-- `docs/ja_audio_pipeline_design.md`：日语音频流水线设计
+## 免责声明
 
----
+本项目为同人作品学习用途，仅用于个人研究和非商业创作。项目中涉及的动漫、角色、背景音乐等素材版权归原著作权方所有，如有侵权请联系删除。
 
-> 这是一个兴趣驱动项目，目标是跑通“中文同人文 → 角色日语音色 → 完整有声书”的全流程。
+## License
+
+MIT

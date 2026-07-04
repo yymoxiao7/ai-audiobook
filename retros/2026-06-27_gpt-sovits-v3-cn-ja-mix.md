@@ -39,7 +39,7 @@ gpt-sovits / 推理合成
 
 ## 备注
 
-- 测试文件：`/Users/mirana/Documents/UGit/pythonProject/ai-audiobook/test_ryoma_v3_debug.wav`
+- 测试文件：`test_ryoma_v3_debug.wav`（仓库根目录）
 - 关联复盘：[2026-06-25_gpt-sovits-cn-accent.md](2026-06-25_gpt-sovits-cn-accent.md)
 
 ## 复盘人 / 日期

@@ -1,0 +1,47 @@
+# ============================================================
+# audiobook-engine 本地环境依赖
+# ============================================================
+# 安装命令：
+#   python3 -m venv venv
+#   source venv/bin/activate
+#   pip install -r requirements.txt
+
+# HTTP 请求（LLM API、远程调用）
+requests>=2.31.0
+
+# YAML 配置解析
+pyyaml>=6.0
+
+# 环境变量管理
+python-dotenv>=1.0.0
+
+# SSH/SCP 远程交互（paramiko 备用）
+paramiko>=3.4.0
+
+# 音频处理
+pydub>=0.25.1
+numpy>=1.24.0
+
+# SSL 证书修复（macOS 上 demucs 下载模型时需要）
+certifi>=2023.7.22
+
+# 人声/BGM 分离（可选，较大；也可单独安装）
+# demucs>=4.0.0
+
+# Silero VAD（可选）
+# torch>=2.0.0
+# torchaudio>=2.0.0
+
+# 测试
+pytest>=7.0.0
+
+# ============================================================
+# 远程环境依赖（已安装在 AutoDL 镜像中，不需要在本地安装）
+# ============================================================
+# torch>=2.0.0
+# torchaudio>=2.0.0
+# scipy>=1.10.0
+# soundfile>=0.12.1
+# transformers>=4.30.0
+# funasr>=1.0.0
+# modelscope>=1.9.0

@@ -1,0 +1,14 @@
+{
+  "id": "yukimura",
+  "display_name": "幸村精市",
+  "source_language": "ja",
+  "target_language": "ja",
+  "model_path": "characters/yukimura/models",
+  "model_format": "gpt_sovits_v2",
+  "sample_rate": 24000,
+  "reference_text": "テニスは楽しむものだよ",
+  "description": "《网球王子》角色，幸村精市克隆音色模型",
+  "created_at": "2026-07-02",
+  "version": "v2",
+  "notes": "使用 raw_materials 中的视频素材训练，经 htdemucs_ft 清洗、ASR 标注、GPT-SoVITS v2 训练得到。"
+}

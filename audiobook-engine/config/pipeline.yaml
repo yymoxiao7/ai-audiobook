@@ -1,0 +1,67 @@
+# 全局配置
+pipeline:
+  sample_rate: 24000
+  output_format: wav
+
+  # 语音合成配置
+  tts:
+    backend: gpt_sovits_v2
+    api_url: http://localhost:9880
+    default_speed: 1.0
+    narrator_speed: 0.85
+    ref_language: ja
+    target_language: ja
+
+  # 混音配置
+  mixing:
+    voice_volume: 0.0       # dB
+    sfx_volume: -6.0        # dB
+    bgm_volume: -12.0       # dB
+    ducking_amount: 6.0     # 语音出现时 BGM 降低 dB
+    scene_gap: 1.0          # 场景间隔秒数
+    sfx_lead_ms: 300        # 音效提前量 ms
+    fade_in_ms: 3000        # BGM 淡入 ms
+    fade_out_ms: 5000       # BGM 淡出 ms
+    output_sample_rate: 24000
+    output_channels: 1
+
+  # LLM 配置
+  llm:
+    provider: siliconflow
+    model: deepseek-chat
+    base_url: https://api.siliconflow.cn/v1
+    api_key: ${SILICONFLOW_API_KEY}
+    temperature: 0.6
+    max_tokens: 2048
+
+  # 训练配置
+  training:
+    framework: gpt-sovits
+    version: v2
+    sovits_epochs: 100
+    gpt_epochs: 20
+    batch_size: 16
+    save_every_epoch: 5
+    min_slice_duration: 3.0
+    max_slice_duration: 15.0
+    target_slice_duration: 10.0
+    top_n_selected: 30
+
+  # 角色配置
+  characters:
+    ryoma:
+      name: "越前龙马"
+      model_path: "characters/ryoma/models"
+      language: "ja"
+      ref_text: "まだまだだね"
+    yukimura:
+      name: "幸村精市"
+      model_path: "characters/yukimura/models"
+      language: "ja"
+      ref_text: "テニスは楽しむものだよ"
+
+  # 路径配置
+  paths:
+    assets: "assets"
+    stories: "stories"
+    output: "stories/{story_id}/output"

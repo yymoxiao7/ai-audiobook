@@ -1,0 +1,151 @@
+# AI 有声书一键生成配置
+# 所有路径如无特殊说明，均相对于仓库根目录
+
+project:
+  name: tennis_prince
+  # 项目根目录
+  root: projects/tennis_prince
+  # 默认输出目录
+  output: projects/tennis_prince/output
+  # 默认背景图（请换成你自己的背景图路径）
+  picture: projects/tennis_prince/pictuer/background.jpg
+
+# 输入/输出默认值
+input:
+  # 同人文文本路径（可被命令行 --input 覆盖）
+  text: projects/tennis_prince/冬天与雪
+output:
+  # 最终视频路径（可被命令行 --output 覆盖）
+  video: projects/tennis_prince/output/winter.mp4
+  # 混音输出（中间产物）
+  mixed_audio: projects/tennis_prince/output/winter_mixed.wav
+  # 字幕映射文件
+  mapping: projects/tennis_prince/output/audio_text_mapping.json
+  # 字幕时间轴
+  timeline: projects/tennis_prince/output/video_timeline.json
+  # 运行日志目录
+  runs: projects/tennis_prince/output/runs
+
+# 资源目录
+assets:
+  # 音效/BGM 库（仓库级共享）
+  audio_assets: projects/audio_assets
+  # 角色目录
+  characters: projects/tennis_prince/characters
+
+# 流程开关
+pipeline:
+  parse: true
+  translate: false        # 中→日 时才打开
+  tts: true
+  mix: true
+  subtitle: true
+  video: true
+  # 是否强制重新生成已存在的中间产物
+  force: false
+
+# 翻译层（默认关闭，因为目标输出是中文）
+translation:
+  backend: deepseek        # 目前仅支持 deepseek / siliconflow
+  api_base: https://api.siliconflow.cn/v1
+  model: deepseek-ai/DeepSeek-V3
+  # API Key 从环境变量读取，不在配置文件中硬编码
+  api_key_env: SILICONFLOW_API_KEY
+  source_language: zh
+  target_language: zh
+  terms_file: projects/tennis_prince/terms.yaml
+  # 请求参数
+  temperature: 0.6
+  max_tokens: 2048
+
+# TTS 层
+tts:
+  # backend 可选：existing / gpt_sovits / cosyvoice / siliconflow
+  # existing：直接使用 audio/winter/ 下已生成的片段
+  backend: existing
+  existing_dir: projects/tennis_prince/audio/winter
+  # GPT-SoVITS 配置（需要外部 GPT-SoVITS 环境）
+  gpt_sovits:
+    # 角色名 -> 模型配置
+    characters:
+      ryoma:
+        model_dir: projects/tennis_prince/characters/ryoma/models/ryoma_final_model
+        ref_audio: projects/tennis_prince/characters/ryoma/assets/selected/ref_002.wav
+        ref_text: "你还差得远呢。今天的热身到此为止。"
+      yukimura:
+        # 占位，实际训练后填写
+        model_dir: ""
+        ref_audio: ""
+        ref_text: ""
+    # 推理参数
+    top_k: 20
+    top_p: 0.6
+    temperature: 0.6
+    speed: 1.0
+
+# 混音层
+mix:
+  sample_rate: 24000
+  channels: 1
+  bit_depth: 16
+  # BGM 识别关键词
+  bgm_keywords: ["bgm", "music", "配乐"]
+  # BGM 整体音量（dB，负数为衰减）
+  bgm_volume_db: -20
+  # 语音时段 BGM 额外压低（ducking，负数）
+  bgm_ducking_db: -8
+  bgm_fade_in_ms: 3000
+  bgm_fade_out_ms: 5000
+  # 音效列表
+  sfx:
+    - name: door_open
+      keywords: ["开门", "door", "open"]
+      # 触发时机：after:文件名 或 start:毫秒
+      trigger: "after:narrator_003.wav"
+      volume_db: -5
+    - name: snow_footsteps
+      keywords: ["雪声", "foot", "step", "snow"]
+      trigger: "start:25000"
+      interval_ms: 8000
+      volume_db: -12
+      # 覆盖到音频结尾
+      loop: true
+
+# 字幕/视频层
+video:
+  width: 1920
+  height: 1080
+  fps: 24
+  font_size: 46
+  # 字幕底部距离画面高度的比例
+  bottom_margin_ratio: 0.05
+  # 字幕最大宽度比例
+  max_text_width_ratio: 0.85
+  # 淡入淡出毫秒
+  # 注意：开启淡入淡出会让 FFmpeg/x264 在字幕变化时重绘背景，导致画面闪烁
+  # 当前默认关闭；如需动画效果，可改大，但需自行验证是否闪屏
+  fade_in_ms: 0
+  fade_out_ms: 0
+  # 视频编码
+  video_codec: libx264
+  # 使用 medium preset + 较低 CRF，避免背景图因压缩出现帧间闪烁
+  preset: medium
+  crf: 16
+  audio_codec: aac
+  audio_bitrate: 192k
+
+# 角色颜色（RGB）
+roles:
+  ryoma:
+    label: "越前"
+    color: [0x4A, 0x90, 0xD9]      # 蓝
+  yukimura:
+    label: "幸村"
+    color: [0x8B, 0x5C, 0xF6]      # 紫
+  narrator:
+    label: "旁白"
+    color: [0xFF, 0xFF, 0xFF]      # 白
+
+# 日志
+logging:
+  level: INFO

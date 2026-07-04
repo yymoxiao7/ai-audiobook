@@ -1,0 +1,14 @@
+{
+  "id": "ryoma",
+  "display_name": "越前龙马",
+  "source_language": "ja",
+  "target_language": "ja",
+  "model_path": "characters/ryoma/models",
+  "model_format": "gpt_sovits_v2",
+  "sample_rate": 24000,
+  "reference_text": "まだまだだね",
+  "description": "《网球王子》主角，越前龙马克隆音色模型",
+  "created_at": "2026-06-27",
+  "version": "final",
+  "notes": "使用 raw_materials 中的视频素材训练，经 htdemucs_ft 清洗、ASR 标注、GPT-SoVITS v2 训练得到。"
+}

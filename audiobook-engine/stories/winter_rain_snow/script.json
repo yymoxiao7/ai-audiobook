@@ -1,0 +1,9 @@
+{
+  "story_id": "winter_rain_snow",
+  "title": "冬天雨雪",
+  "language": "ja",
+  "segments": [],
+  "sfx": [],
+  "bgm": [],
+  "notes": "由 llm_parser.py 解析后填充的结构化脚本。"
+}
